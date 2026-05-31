@@ -1,0 +1,22 @@
+[project]
+name = "aura-correlator"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "redis>=5",
+    "google-genai>=1",
+    "httpx>=0.27",
+    "jinja2>=3",
+    "pydantic>=2",
+    "pydantic-settings>=2",
+    "loguru>=0.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aura_correlator"]

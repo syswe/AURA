@@ -1,0 +1,16 @@
+[project]
+name = "aura-cloud"
+version = "0.1.0"
+description = "AURA-Cloud PoC: log -> NLP anomaly -> LLM correlation -> MCP self-remediation"
+requires-python = ">=3.12"
+# Root deps = host-side collectors (infra/collect/*.py)
+dependencies = [
+    "redis>=5",
+    "python-dotenv>=1",
+]
+
+[tool.uv.workspace]
+members = ["services/*"]
+
+[tool.uv]
+package = false
