@@ -122,7 +122,16 @@ def run_loop() -> None:
             raise
     logger.info("executor up; consuming aura.actions")
     while True:
-        resp = r.xreadgroup("executor", "e1", {settings.action_stream: ">"}, count=10, block=2000)
+        try:
+            resp = r.xreadgroup("executor", "e1", {settings.action_stream: ">"}, count=10, block=2000)
+        except redis.ResponseError as e:
+            if "NOGROUP" in str(e):  # stream/group was deleted (e.g. manual cleanup) — recreate and retry
+                try:
+                    r.xgroup_create(settings.action_stream, "executor", id="$", mkstream=True)
+                except redis.ResponseError:
+                    pass
+                continue
+            raise
         if not resp:
             continue
         for _stream, entries in resp:

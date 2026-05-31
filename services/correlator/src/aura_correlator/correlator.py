@@ -27,11 +27,10 @@ def _gather_context(namespace: str, deployments: set) -> str:
     return "\n".join(parts)
 
 
-def correlate(r, provider, namespace: str, group: list) -> dict | None:
+def correlate(r, provider, namespace: str, group: list) -> None:
     deployments = {json.loads(a.get("scope", "{}")).get("deployment", "") for a in group}
     context = _gather_context(namespace, deployments)
     user = build_user(namespace, group, context)
-
     raw = provider.complete_json(SYSTEM, user, CORRELATION_SCHEMA)
     result = CorrelationResult(**raw)  # validate/coerce
 
@@ -48,10 +47,9 @@ def correlate(r, provider, namespace: str, group: list) -> dict | None:
         "proposed_actions": json.dumps([a.model_dump() for a in result.proposed_actions]),
     }, maxlen=5000, approximate=True)
     logger.warning(
-        f"CORRELATION[{correlation_id}] ns={namespace} root_cause='{result.root_cause[:80]}' "
+        f"CORRELATION[{correlation_id}] ns={namespace} root='{result.root_cause[:70]}' "
         f"actions={[a.tool for a in result.proposed_actions]}"
     )
-    return raw
 
 
 def run_loop() -> None:
@@ -62,30 +60,36 @@ def run_loop() -> None:
     ns_cooldown: dict = {}
     logger.info(f"correlator up; window={settings.correlation_window_sec}s cooldown={settings.correlation_cooldown_sec}s")
 
-    while True:
-        resp = r.xread({settings.anomaly_stream: last_id}, count=100, block=settings.poll_sec * 1000)
-        now = time.time()
-        new = []
-        if resp:
-            for _stream, entries in resp:
-                for eid, fields in entries:
-                    last_id = eid
-                    new.append(fields)
-                    buffer.append((now, fields))
-        while buffer and now - buffer[0][0] > settings.correlation_window_sec:
-            buffer.popleft()
-        if not new:
-            continue
+    def _ns_of(a):
+        try:
+            return json.loads(a.get("scope", "{}")).get("namespace", "")
+        except Exception:
+            return ""
 
-        ns_new = {json.loads(a.get("scope", "{}")).get("namespace", "") for a in new}
-        for ns in ns_new:
-            if now - ns_cooldown.get(ns, 0) < settings.correlation_cooldown_sec:
+    while True:
+        try:
+            resp = r.xread({settings.anomaly_stream: last_id}, count=100, block=settings.poll_sec * 1000)
+            now = time.time()
+            new = []
+            if resp:
+                for _stream, entries in resp:
+                    for eid, fields in entries:
+                        last_id = eid
+                        new.append(fields)
+                        buffer.append((now, fields))
+            while buffer and now - buffer[0][0] > settings.correlation_window_sec:
+                buffer.popleft()
+            if not new:
                 continue
-            group = [a for _ts, a in buffer if json.loads(a.get("scope", "{}")).get("namespace") == ns]
-            if not group:
-                continue
-            try:
+
+            for ns in {_ns_of(a) for a in new}:
+                if now - ns_cooldown.get(ns, 0) < settings.correlation_cooldown_sec:
+                    continue
+                group = [a for _ts, a in buffer if _ns_of(a) == ns]
+                if not group:
+                    continue
                 correlate(r, provider, ns, group)
                 ns_cooldown[ns] = now
-            except Exception as e:  # noqa: BLE001
-                logger.error(f"correlation failed ns={ns}: {e}")
+        except Exception as e:  # noqa: BLE001 — never let the loop die silently
+            logger.error(f"correlator loop error: {type(e).__name__}: {e}")
+            time.sleep(2)
