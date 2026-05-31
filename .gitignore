@@ -1,0 +1,7 @@
+gemini.md
+.env
+.venv/
+__pycache__/
+state/
+results/
+*.pid
