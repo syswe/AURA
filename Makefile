@@ -42,8 +42,8 @@ collect-down:  ## collector'ları durdur
 detector:  ## anomaly detector'ı çalıştır
 	uv run python -m aura_detector
 
-correlator:  ## correlator API (port 8010)
-	uv run uvicorn aura_correlator.app:app --port 8010
+correlator:  ## correlator (host, sync loop)
+	uv run python -m aura_correlator
 
 executor:  ## executor API (port 8020)
 	uv run uvicorn aura_executor.app:app --port 8020
