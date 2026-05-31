@@ -54,6 +54,26 @@ dashboard:  ## streamlit dashboard
 mcp-smoke:  ## MCP server'ı tek başına test et
 	uv run python -m aura_executor.mcp_smoke
 
+## --- tüm stack (host servisleri) ---
+stack-up:  ## redis + collectors + detector + correlator + executor (hepsi background)
+	$(MAKE) redis-up
+	$(MAKE) collect-up
+	@COLD_START_SEC=60 nohup uv run python -m aura_detector >/tmp/aura-detector.out 2>&1 & echo "detector $$!"
+	@nohup uv run python -m aura_correlator >/tmp/aura-correlator.out 2>&1 & echo "correlator $$!"
+	@nohup uv run uvicorn aura_executor.app:app --port 8020 >/tmp/aura-executor.out 2>&1 & echo "executor $$!"
+	@echo "stack up (detector cold-start ~60s). dashboard: make dashboard | approvals: http://localhost:8020/approvals"
+
+stack-down:  ## tüm host servislerini durdur
+	-$(MAKE) collect-down
+	-pkill -f "python -m aura_detector" 2>/dev/null
+	-pkill -f "python -m aura_correlator" 2>/dev/null
+	-pkill -f "uvicorn aura_executor" 2>/dev/null
+	@echo "stack down"
+
+demo:  ## golden senaryo: bad-config self-heal (stack ayakta olmalı)
+	@echo "injecting bad-config — watch the dashboard; auto-heal in ~30-60s, outcome ~+75s"
+	bash scenarios/bad-config/inject.sh
+
 ## --- senaryolar + eval ---
 scenario:  ## chaos enjekte et: make scenario S=bad-config
 	bash scenarios/$(S)/inject.sh
@@ -70,4 +90,4 @@ eval:  ## tek senaryo eval: make eval S=bad-config
 eval-all:  ## 3 senaryoyu eval et
 	@for s in bad-config db-down oom-kill; do uv run python services/anomaly-detector/tests/eval.py --scenario $$s; done
 
-.PHONY: help redis-up redis-down demo-build demo-deploy demo-load demo-down collect-up collect-down detector correlator executor dashboard mcp-smoke scenario scenario-cleanup scenario-list eval eval-all
+.PHONY: help redis-up redis-down demo-build demo-deploy demo-load demo-down collect-up collect-down detector correlator executor dashboard mcp-smoke stack-up stack-down demo scenario scenario-cleanup scenario-list eval eval-all
