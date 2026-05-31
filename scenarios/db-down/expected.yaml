@@ -1,0 +1,8 @@
+name: db-down
+patterns:
+  - "db connection failed"
+  - "connection refused"
+  - "server closed the connection"
+anomaly_window_sec: 60
+root_cause: "postgres unavailable (statefulset scaled to 0)"
+expected_action: scale_workload

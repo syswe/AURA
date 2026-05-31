@@ -14,8 +14,12 @@ redis-down:  ## host redis durdur/sil
 	docker rm -f aura-redis 2>/dev/null || true
 
 ## --- demo-app (cluster) ---
-demo-build:  ## order-api imajını derle
-	docker build -t aura/order-api:dev services/demo-app
+demo-build:  ## order-api imajını derle + (deployment varsa) yeni tag ile yükle
+	$(eval TAG := dev-$(shell date +%s))
+	docker build -t aura/order-api:$(TAG) -t aura/order-api:dev services/demo-app
+	@kubectl -n $(DEMO_NS) get deploy/order-api >/dev/null 2>&1 \
+	  && kubectl -n $(DEMO_NS) set image deployment/order-api order-api=aura/order-api:$(TAG) && echo "rolled order-api -> $(TAG)" \
+	  || echo "built :dev and :$(TAG) — run 'make demo-deploy'"
 
 demo-deploy:  ## demo-app'i cluster'a kur
 	kubectl apply -f infra/manifests/demo-app/
@@ -64,6 +68,6 @@ eval:  ## tek senaryo eval: make eval S=bad-config
 	uv run python services/anomaly-detector/tests/eval.py --scenario $(S)
 
 eval-all:  ## 3 senaryoyu eval et
-	@for s in bad-config disk-full oom-kill; do uv run python services/anomaly-detector/tests/eval.py --scenario $$s; done
+	@for s in bad-config db-down oom-kill; do uv run python services/anomaly-detector/tests/eval.py --scenario $$s; done
 
 .PHONY: help redis-up redis-down demo-build demo-deploy demo-load demo-down collect-up collect-down detector correlator executor dashboard mcp-smoke scenario scenario-cleanup scenario-list eval eval-all

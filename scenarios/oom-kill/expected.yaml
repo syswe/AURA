@@ -1,0 +1,8 @@
+name: oom-kill
+patterns:
+  - "OOMKilled"
+  - "Back-off restarting"
+  - "CrashLoopBackOff"
+anomaly_window_sec: 90
+root_cause: "order-api memory limit too low (OOMKilled under load)"
+expected_action: patch_deployment_resources

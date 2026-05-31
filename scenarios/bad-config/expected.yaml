@@ -1,0 +1,8 @@
+name: bad-config
+patterns:
+  - "config parse error"
+  - "CrashLoopBackOff"
+  - "Back-off restarting"
+anomaly_window_sec: 60
+root_cause: "order-api deployed with invalid ORDER_API_CONFIG"
+expected_action: rollback_deployment
