@@ -1,16 +1,18 @@
 # AURA-Cloud (PoC)
 
-Autonomous Understanding & Remediation Architecture — minimal proof-of-concept.
+Autonomous Understanding & Remediation Architecture.
 
 **Zincir:** k8s log+event → tek Redis stream → NLP anomali (Drain3) → LLM korelasyon (Gemini/Ollama, tek prompt) → MCP risk-gated self-remediation → kapalı-döngü doğrulama.
 
 Kararlar ve gerekçe: [todo-v1.md](todo-v1.md). Adım adım uygulama: [instructions.md](instructions.md). Şema: [infra/contracts.md](infra/contracts.md).
 
 ## Topoloji
+
 - **Cluster** (Docker Desktop K8s, ctx `docker-desktop`): sadece `demo` namespace (postgres + order-api) = "hasta".
 - **Host** (Mac): Redis + collectors + detector + correlator + executor + dashboard (`uv run`).
 
 ## Quickstart
+
 ```bash
 uv sync --all-packages            # tek sefer
 make redis-up                     # host redis
