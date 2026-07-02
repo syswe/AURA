@@ -1,0 +1,61 @@
+# traffic-spike burst Job (declarative alternative to the inline `kubectl run`
+# in scenarios/traffic-spike/inject.sh).
+#
+# Apply manually to reproduce the load burst without the script:
+#   kubectl apply -f infra/manifests/scenarios/traffic-spike-burst.yaml
+#   kubectl -n demo wait --for=condition=complete job/traffic-spike-burst --timeout=120s
+#   kubectl -n demo delete job/traffic-spike-burst
+#
+# Drives BURST_PARALLEL concurrent wget loops at order-api:8000/orders?item=spike
+# for BURST_SECONDS. The replica holds ONE shared psycopg connection, so the
+# concurrent requests contend on it and order-api logs "ERROR db connection
+# failed: ..." per contended request (=> FREQUENCY_SPIKE).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: traffic-spike-burst
+  namespace: demo
+  labels:
+    app.kubernetes.io/part-of: aura
+    aura.scenario: traffic-spike
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 120
+  template:
+    metadata:
+      labels:
+        aura.scenario: traffic-spike
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: burst
+          image: busybox:1.36
+          env:
+            - name: BURST_PARALLEL
+              value: "40"
+            - name: BURST_SECONDS
+              value: "30"
+            - name: TARGET
+              value: "http://order-api:8000/orders?item=spike"
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              end=$(( $(date +%s) + BURST_SECONDS ))
+              i=0
+              while [ "$i" -lt "$BURST_PARALLEL" ]; do
+                (
+                  while [ "$(date +%s)" -lt "$end" ]; do
+                    wget -q -O /dev/null --timeout=2 --post-data="" "$TARGET" || true
+                  done
+                ) &
+                i=$(( i + 1 ))
+              done
+              wait
+              echo burst-done
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 64Mi

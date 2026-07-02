@@ -1,0 +1,9 @@
+name: bad-image
+patterns:
+  - "ErrImageNeverPull"
+  - "ImagePullBackOff"
+  - "Failed to pull image"
+  - "Back-off pulling image"
+anomaly_window_sec: 60
+root_cause: "order-api rolled out with a bad/missing container image tag"
+expected_action: rollback_deployment

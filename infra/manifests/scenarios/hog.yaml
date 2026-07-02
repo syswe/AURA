@@ -1,0 +1,37 @@
+# node-pressure scenario resources.
+# A greedy Deployment whose pod requests 64Gi of memory - far more than any
+# single 16GB node can provide. The scheduler can never place it, so the pod
+# stays Pending and kube-scheduler emits a "FailedScheduling: ... Insufficient
+# memory" event. The events-to-redis / pod-state watcher XADDs that severe
+# k8s_event to aura.logs.raw, giving the detector a NOVEL severe template for a
+# node-level (VM) capacity problem. Applied by scenarios/node-pressure/inject.sh
+# (NOT part of the demo-app kustomization). Remediation = scale mem-hog to 0.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mem-hog
+  namespace: demo
+  labels:
+    app: mem-hog
+    aura.dev/scenario: node-pressure
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mem-hog
+  template:
+    metadata:
+      labels:
+        app: mem-hog
+        aura.dev/scenario: node-pressure
+    spec:
+      containers:
+        - name: mem-hog
+          image: registry.k8s.io/pause:3.9
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              # 64Gi is unschedulable on a 16GB node -> permanent Pending.
+              memory: "64Gi"
+            limits:
+              memory: "64Gi"

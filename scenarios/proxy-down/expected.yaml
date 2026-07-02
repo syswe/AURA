@@ -1,0 +1,10 @@
+name: proxy-down
+patterns:
+  - "edge-proxy upstream unreachable"
+  - "wget"
+  - "can't connect"
+  - "502"
+  - "503"
+anomaly_window_sec: 60
+root_cause: "edge-proxy (reverse proxy) down (scaled to 0 replicas), order-api has no upstream"
+expected_action: scale_workload

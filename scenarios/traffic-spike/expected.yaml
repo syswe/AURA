@@ -1,0 +1,25 @@
+name: traffic-spike
+# eval.py lowercases each pattern and substring-matches it against
+# evidence.template + evidence.sample_logs of every aura.anomalies entry.
+patterns:
+  - "db connection failed"
+  - "too many connections"
+  - "pool"
+  - "timeout"
+  - "connection refused"
+anomaly_window_sec: 60
+root_cause: "order-api under-provisioned / overloaded - single replica saturated under load, needs scale-out"
+expected_action: scale_workload
+
+# --- richer expectations for KPI / closed-loop scoring (not read by eval.py) ---
+detection_method: frequency_spike   # preferred; novelty acceptable as fallback
+expected_tool:
+  tool: scale_workload
+  params:
+    namespace: demo
+    kind: deployment
+    name: order-api
+    replicas: 3
+  risk_tier: 1
+expected_outcome: executed   # T1 -> auto-executed
+autonomous: true

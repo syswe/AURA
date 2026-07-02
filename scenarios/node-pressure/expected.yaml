@@ -1,0 +1,9 @@
+name: node-pressure
+patterns:
+  - "FailedScheduling"
+  - "Insufficient memory"
+  - "nodes are available"
+  - "didn't match"
+anomaly_window_sec: 90
+root_cause: "node memory capacity exhausted (mem-hog requests more memory than any node has -> unschedulable Pending pod)"
+expected_action: scale_workload

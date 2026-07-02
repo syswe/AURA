@@ -1,0 +1,113 @@
+# proxy-down scenario resources.
+# An edge reverse-proxy (nginx) sits in front of order-api, and a web-checker
+# busybox continuously probes it. Applied by scenarios/proxy-down/inject.sh
+# (NOT part of the demo-app kustomization). Scaling edge-proxy to zero makes
+# the checker log a novel "ERROR edge-proxy upstream unreachable" template.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: edge-proxy-config
+  namespace: demo
+  labels:
+    app: edge-proxy
+    aura.dev/scenario: proxy-down
+data:
+  nginx.conf: |
+    worker_processes 1;
+    events {
+      worker_connections 1024;
+    }
+    http {
+      server {
+        listen 80;
+        location / {
+          proxy_pass http://order-api.demo.svc.cluster.local:8000;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-proxy
+  namespace: demo
+  labels:
+    app: edge-proxy
+    aura.dev/scenario: proxy-down
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: edge-proxy
+  template:
+    metadata:
+      labels:
+        app: edge-proxy
+    spec:
+      containers:
+        - name: edge-proxy
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 5
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: edge-proxy-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: edge-proxy
+  namespace: demo
+  labels:
+    app: edge-proxy
+    aura.dev/scenario: proxy-down
+spec:
+  selector:
+    app: edge-proxy
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-checker
+  namespace: demo
+  labels:
+    app: web-checker
+    aura.dev/scenario: proxy-down
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web-checker
+  template:
+    metadata:
+      labels:
+        app: web-checker
+    spec:
+      containers:
+        - name: web-checker
+          image: busybox
+          command:
+            - /bin/sh
+            - -c
+            - |
+              while true; do
+                wget -q -T2 -O- http://edge-proxy.demo.svc.cluster.local/health \
+                  || echo "ERROR edge-proxy upstream unreachable"
+                sleep 2
+              done
