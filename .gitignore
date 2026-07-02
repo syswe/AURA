@@ -1,7 +1,19 @@
-gemini.md
 .env
 .venv/
 __pycache__/
 state/
 results/
 *.pid
+.DS_Store
+
+# local-only notes, planning docs and paper sources
+gemini.md
+docs/
+todo.md
+todo-v1.md
+plan.md
+instructions.md
+architecture.md
+scenarios/README.md
+infra/contracts.md
+eval/__pycache__/
