@@ -29,8 +29,22 @@ def _blast_radius(ns: str) -> int:
 
 
 def _is_err(s: str) -> bool:
-    s = (s or "").strip()
-    return s.startswith("ERROR") or '"error"' in s
+    # Case-insensitive: kubectl wrappers return "ERROR: ...", the MCP framework
+    # returns "Error executing tool ...: N validation error..." on a bad/missing
+    # argument, and tools return JSON {"error": ...}. All three MUST count as
+    # failures, else a rejected call is logged as a false success.
+    low = (s or "").strip().lower()
+    return (
+        low.startswith("error")
+        or '"error"' in low
+        or "validation error" in low
+        or "error executing tool" in low
+    )
+
+
+# Write tools that act on a single named workload; a missing/empty name means the
+# LLM produced an incomplete action -> reject before it reaches the cluster.
+_NAME_REQUIRED = {"rollback_deployment", "scale_workload", "patch_deployment_resources", "patch_pvc_size"}
 
 
 def _verify_after(r, correlation_id, tool, fingerprint, exec_ts) -> None:
@@ -52,6 +66,12 @@ def _verify_after(r, correlation_id, tool, fingerprint, exec_ts) -> None:
 
 def _execute(r, correlation_id, base, tool, params, fingerprint) -> None:
     clean = {k: v for k, v in params.items() if k in TOOL_PARAMS.get(tool, [])}
+    if tool in _NAME_REQUIRED and not str(clean.get("name", "")).strip():
+        # LLM emitted an action without the required target name - never guess; fail loudly.
+        audit(r, **base, decision="invalid_action", dry_run=False, result="missing required 'name' param")
+        outcome(r, correlation_id, tool, "failed")
+        logger.warning(f"INVALID ACTION {tool}: missing 'name' (cid {correlation_id})")
+        return
     dry = mcp_call(tool, dry_run=True, **clean)
     if _is_err(dry):
         audit(r, **base, decision="dry_run_failed", dry_run=True, result=dry[:200])
@@ -114,7 +134,14 @@ def handle_action(r, correlation_id, ns, a) -> None:
 
 
 def run_loop() -> None:
-    r = redis.from_url(settings.redis_url, decode_responses=True)
+    # socket_timeout must exceed the blocking XREADGROUP window (2s) so an idle
+    # poll is not misread as a dead socket; keepalive keeps the connection healthy.
+    r = redis.from_url(
+        settings.redis_url,
+        decode_responses=True,
+        socket_timeout=12,
+        socket_keepalive=True,
+    )
     try:
         r.xgroup_create(settings.action_stream, "executor", id="$", mkstream=True)
     except redis.ResponseError as e:
@@ -125,7 +152,7 @@ def run_loop() -> None:
         try:
             resp = r.xreadgroup("executor", "e1", {settings.action_stream: ">"}, count=10, block=2000)
         except redis.ResponseError as e:
-            if "NOGROUP" in str(e):  # stream/group was deleted (e.g. manual cleanup) — recreate and retry
+            if "NOGROUP" in str(e):  # stream/group was deleted (e.g. manual cleanup) - recreate and retry
                 try:
                     r.xgroup_create(settings.action_stream, "executor", id="$", mkstream=True)
                 except redis.ResponseError:

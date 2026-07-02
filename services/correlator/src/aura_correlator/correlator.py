@@ -20,7 +20,12 @@ def _latest_id(r) -> str:
 
 
 def _gather_context(namespace: str, deployments: set) -> str:
-    parts = [f"PODS:\n{mcp_call('get_pods', namespace=namespace)}"]
+    parts = [
+        f"PODS:\n{mcp_call('get_pods', namespace=namespace)}",
+        # Full workload inventory: reveals a down dependency (0 ready/0 desired)
+        # that has no pods, e.g. a proxy scaled to 0 blamed as 'upstream unreachable'.
+        f"WORKLOADS (all deployments/statefulsets, desired/ready):\n{mcp_call('get_workloads', namespace=namespace)}",
+    ]
     for dep in sorted(d for d in deployments if d):
         parts.append(f"DEPLOYMENT {dep}:\n{mcp_call('get_deployment', namespace=namespace, name=dep)}")
     parts.append(f"PVC:\n{mcp_call('get_pvc', namespace=namespace)}")
@@ -53,7 +58,16 @@ def correlate(r, provider, namespace: str, group: list) -> None:
 
 
 def run_loop() -> None:
-    r = redis.from_url(settings.redis_url, decode_responses=True)
+    # socket_timeout MUST exceed the blocking XREAD window (poll_sec) or redis-py
+    # raises "Timeout reading from socket" on every idle poll (the block returns
+    # nothing for poll_sec seconds, which a shorter socket_timeout misreads as a
+    # dead socket). socket_keepalive keeps the long-lived connection healthy.
+    r = redis.from_url(
+        settings.redis_url,
+        decode_responses=True,
+        socket_timeout=settings.poll_sec + 10,
+        socket_keepalive=True,
+    )
     provider = get_provider()
     last_id = _latest_id(r)
     buffer: collections.deque = collections.deque()   # (ts, anomaly)
@@ -90,6 +104,9 @@ def run_loop() -> None:
                     continue
                 correlate(r, provider, ns, group)
                 ns_cooldown[ns] = now
-        except Exception as e:  # noqa: BLE001 — never let the loop die silently
+        except redis.exceptions.TimeoutError:
+            # benign: no new anomalies within the socket window - just poll again
+            continue
+        except Exception as e:  # noqa: BLE001 - never let the loop die silently
             logger.error(f"correlator loop error: {type(e).__name__}: {e}")
             time.sleep(2)

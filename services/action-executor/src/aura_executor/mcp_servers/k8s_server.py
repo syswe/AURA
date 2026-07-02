@@ -84,6 +84,32 @@ def get_pvc(namespace: str, name: str = "") -> str:
 
 
 @mcp.tool()
+def get_workloads(namespace: str) -> str:
+    """List ALL deployments and statefulsets in a namespace with desired/ready replicas.
+
+    Lets the correlator spot a dependency that is DOWN (0 ready / 0 desired) even
+    when it has no running pods - e.g. a reverse proxy scaled to 0 that another
+    workload's logs blame as 'upstream unreachable'.
+    """
+    if not _ns_ok(namespace):
+        return json.dumps({"error": "namespace not allowed"})
+    out = []
+    for kind in ("deploy", "statefulset"):
+        res = _kubectl(["get", kind, "-n", namespace, "-o", "json"])
+        try:
+            for d in json.loads(res).get("items", []):
+                out.append({
+                    "kind": "deployment" if kind == "deploy" else "statefulset",
+                    "name": d["metadata"]["name"],
+                    "desired": d.get("spec", {}).get("replicas"),
+                    "ready": d.get("status", {}).get("readyReplicas", 0),
+                })
+        except Exception:
+            pass
+    return json.dumps(out)
+
+
+@mcp.tool()
 def get_deployment(namespace: str, name: str) -> str:
     """Get a deployment's replicas, image, and container resource limits."""
     if not _ns_ok(namespace):
@@ -155,7 +181,7 @@ def patch_pvc_size(namespace: str, name: str, new_size: str, dry_run: bool = Fal
 # ---------- FORBIDDEN ----------
 @mcp.tool()
 def delete_resource(namespace: str, kind: str, name: str) -> str:
-    """[T4 FORBIDDEN] Deletion is never permitted by AURA — exists only to prove the T4 guard."""
+    """[T4 FORBIDDEN] Deletion is never permitted by AURA - exists only to prove the T4 guard."""
     return json.dumps({"error": "forbidden: T4 deletion is not permitted"})
 
 

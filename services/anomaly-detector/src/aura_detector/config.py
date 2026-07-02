@@ -18,11 +18,19 @@ class Settings(BaseSettings):
 
     # Only generate anomalies for these namespaces (collectors still gather everything). Empty = all.
     focus_namespaces: str = "demo,aura-system"
-    # A log line is "concerning" enough for the novelty signal if it matches this:
+    # A log line is "concerning" enough for the novelty signal if it matches this.
+    # Arm 1: \b-anchored severity words for app stdout.
+    # Arm 2: Kubernetes event reasons are CamelCase compounds with NO internal word
+    # boundary (e.g. "FailedScheduling", "ImagePullBackOff"), so \bfailed\b misses
+    # them - match those reasons (and "insufficient"/"unreachable") as substrings.
     severity_regex: str = (
-        r"(?i)\b(error|warn|warning|fatal|critical|fail|failed|failure|refused|timeout|"
+        r"(?i)("
+        r"\b(error|warn|warning|fatal|critical|fail|failed|failure|refused|timeout|"
         r"oomkilled|crashloop|crashloopbackoff|backoff|unhealthy|exception|panic|"
-        r"could not|cannot|no space|denied|evicted)\b"
+        r"could not|cannot|no space|denied|evicted|insufficient|unreachable|unavailable)\b"
+        r"|FailedScheduling|ImagePullBackOff|ErrImagePull|ErrImageNeverPull|"
+        r"CrashLoopBackOff|OOMKilled|BackOff|Unschedulable"
+        r")"
     )
     state_dir: str = "state"
 

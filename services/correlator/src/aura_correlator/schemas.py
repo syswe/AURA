@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-# Inline JSON schema (no $ref/$defs) — works for BOTH Gemini response_json_schema and Ollama format.
+# Inline JSON schema (no $ref/$defs) - works for BOTH Gemini response_json_schema and Ollama format.
 CORRELATION_SCHEMA = {
     "type": "object",
     "properties": {
@@ -26,17 +26,22 @@ CORRELATION_SCHEMA = {
                         "type": "object",
                         "properties": {
                             "namespace": {"type": "string"},
+                            # 'name' is REQUIRED below: the structured-output contract forces the
+                            # model to name the target workload, so it can never emit an action
+                            # the executor would reject for a missing name (every whitelisted
+                            # tool acts on a single named workload).
                             "name": {"type": "string"},
                             "kind": {"type": "string"},
                             "replicas": {"type": "integer"},
                             "memory_limit": {"type": "string"},
                             "new_size": {"type": "string"},
                         },
+                        "required": ["namespace", "name"],
                     },
                     "risk_tier": {"type": "integer"},
                     "expected_fingerprint_to_clear": {"type": "string"},
                 },
-                "required": ["tool", "risk_tier"],
+                "required": ["tool", "risk_tier", "params"],
             },
         },
     },

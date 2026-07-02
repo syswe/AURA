@@ -18,7 +18,7 @@ class Settings(BaseSettings):
 
 settings = Settings()
 
-# Deterministic tier mapping — authoritative, NOT trusting the LLM's risk_tier.
+# Deterministic tier mapping - authoritative, NOT trusting the LLM's risk_tier.
 TOOL_TIERS = {
     "scale_workload": 1,
     "rollback_deployment": 2,
