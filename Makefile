@@ -19,7 +19,7 @@ demo-build:  ## order-api imajını derle + (deployment varsa) yeni tag ile yük
 	docker build -t aura/order-api:$(TAG) -t aura/order-api:dev services/demo-app
 	@kubectl -n $(DEMO_NS) get deploy/order-api >/dev/null 2>&1 \
 	  && kubectl -n $(DEMO_NS) set image deployment/order-api order-api=aura/order-api:$(TAG) && echo "rolled order-api -> $(TAG)" \
-	  || echo "built :dev and :$(TAG) — run 'make demo-deploy'"
+	  || echo "built :dev and :$(TAG) - run 'make demo-deploy'"
 
 demo-deploy:  ## demo-app'i cluster'a kur
 	kubectl apply -f infra/manifests/demo-app/
@@ -71,7 +71,7 @@ stack-down:  ## tüm host servislerini durdur
 	@echo "stack down"
 
 demo:  ## golden senaryo: bad-config self-heal (stack ayakta olmalı)
-	@echo "injecting bad-config — watch the dashboard; auto-heal in ~30-60s, outcome ~+75s"
+	@echo "injecting bad-config - watch the dashboard; auto-heal in ~30-60s, outcome ~+75s"
 	bash scenarios/bad-config/inject.sh
 
 ## --- senaryolar + eval ---
@@ -90,4 +90,23 @@ eval:  ## tek senaryo eval: make eval S=bad-config
 eval-all:  ## 3 senaryoyu eval et
 	@for s in bad-config db-down oom-kill; do uv run python services/anomaly-detector/tests/eval.py --scenario $$s; done
 
-.PHONY: help redis-up redis-down demo-build demo-deploy demo-load demo-down collect-up collect-down detector correlator executor dashboard mcp-smoke stack-up stack-down demo scenario scenario-cleanup scenario-list eval eval-all
+eval-ext:  ## yeni katman senaryolarını eval et
+	@for s in bad-image proxy-down dns-failure node-pressure traffic-spike; do uv run python services/anomaly-detector/tests/eval.py --scenario $$s; done
+
+## --- paper + KPI ---
+kpi:  ## KPI'ları hesapla + grafik üret (results/plots)
+	uv run python eval/kpi_report.py
+
+paper: ## latex paper derle
+	cd docs/paper && latexmk -pdf -interaction=nonstopmode main.tex
+
+## --- LLM benchmark (4 model kıyas) ---
+golden-capture:  ## bir senaryonun golden case'ini yakala: make golden-capture S=node-pressure T0=<epoch> [ARGS="--expected-tool ... --target ... --rc-keywords ... --in-scope true"]
+	uv run python eval/capture_golden.py --scenario $(S) --t0 $(T0) $(ARGS)
+
+llm-bench:  ## 4 modeli golden case'lerde kıyasla -> docs/results/05-llm-benchmark.md + results/plots/llm_*
+	uv run python eval/llm_benchmark.py --gemini-model gemini-3.1-flash-lite \
+	  --ollama-models qwen2.5:7b-instruct,qwen3.5:9b,llama3.1:8b \
+	  --repeats $(or $(REPEATS),3) --gemini-delay $(or $(GEMINI_DELAY),4.5)
+
+.PHONY: help redis-up redis-down demo-build demo-deploy demo-load demo-down collect-up collect-down detector correlator executor dashboard mcp-smoke stack-up stack-down demo scenario scenario-cleanup scenario-list eval eval-all eval-ext kpi paper golden-capture llm-bench

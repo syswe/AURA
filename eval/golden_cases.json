@@ -1,0 +1,317 @@
+[
+  {
+    "scenario": "bad-config",
+    "layer": "config/deploy",
+    "namespace": "demo",
+    "anomalies": [
+      {
+        "anomaly_id": "e65e65c2-729e-4959-b81c-c710c4cd55bf",
+        "ts": "1780318964.862284",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-86775bd55b-pflqm\", \"container\": \"order-api\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"ERROR config parse error: Expecting property name enclosed in double quotes: line <NUM> column <NUM> (char <NUM>)\", \"template_id\": 4, \"sample_logs\": [\"ERROR config parse error: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "a51b8bc6b57ff496"
+      },
+      {
+        "anomaly_id": "11fca2cd-b313-4266-becf-e958de3ec815",
+        "ts": "1780318966.754027",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-86775bd55b-pflqm\", \"container\": \"\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"BackOff: Back-off restarting failed container order-api in pod <*>\", \"template_id\": 17, \"sample_logs\": [\"BackOff: Back-off restarting failed container order-api in pod order-api-74cbb6457f-nqcwj_demo(6ce71d2d-53ef-44d4-9297-eb8bb2e17704)\", \"BackOff: Back-off restarting failed container order-api in pod order-api-74cbb6457f-x5ssd_demo(b9dbff54-e3c6-42ee-b628-b40fd1ac8b36)\", \"BackOff: Back-off restarting failed container order-api in pod order-api-86775bd55b-pflqm_demo(2ecd0187-1263-4456-9332-a91498c30b9d)\"], \"window_count\": 1, \"baseline_count\": 1.0}",
+        "fingerprint": "04c2f4e4b589bc60"
+      },
+      {
+        "anomaly_id": "8253d65d-d048-4250-8ad4-390a2d1b95cb",
+        "ts": "1780318968.101372",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-86775bd55b-pflqm\", \"container\": \"order-api\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"ERROR Error: container order-api terminated (restartCount=<NUM>)\", \"template_id\": 5, \"sample_logs\": [\"ERROR Error: container order-api terminated (restartCount=1)\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "f060d48cbdc36438"
+      },
+      {
+        "anomaly_id": "afb7610f-d797-4a8a-a6b2-b2d8e4c614d3",
+        "ts": "1780318968.10347",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-86775bd55b-pflqm\", \"container\": \"order-api\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"ERROR <*> container order-api (restartCount=<NUM>)\", \"template_id\": 7, \"sample_logs\": [\"ERROR ErrImagePull: container order-api (restartCount=0)\", \"ERROR ImagePullBackOff: container order-api (restartCount=0)\", \"ERROR CrashLoopBackOff: container order-api (restartCount=1)\"], \"window_count\": 1, \"baseline_count\": 1.0}",
+        "fingerprint": "b6de620aa4323314"
+      }
+    ],
+    "context": "PODS:\n[{\"name\": \"order-api-9d8fd5597-bbwjg\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}, {\"name\": \"postgres-0\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}]\nWORKLOADS (all deployments/statefulsets, desired/ready):\n[{\"kind\": \"deployment\", \"name\": \"order-api\", \"desired\": 1, \"ready\": 1}, {\"kind\": \"statefulset\", \"name\": \"postgres\", \"desired\": 1, \"ready\": 1}]\nDEPLOYMENT order-api:\n{\"name\": \"order-api\", \"replicas\": 1, \"ready\": 1, \"image\": \"aura/order-api:dev\", \"resources\": {\"limits\": {\"memory\": \"512Mi\"}, \"requests\": {\"cpu\": \"100m\", \"memory\": \"128Mi\"}}}\nPVC:\n[{\"name\": \"data-postgres-0\", \"phase\": \"Bound\", \"requested\": \"1Gi\", \"capacity\": \"1Gi\"}]",
+    "ground_truth": {
+      "in_scope": true,
+      "expected_tool": "rollback_deployment",
+      "expected_target_name": "order-api",
+      "root_cause_keywords": [
+        "config",
+        "parse",
+        "rollout",
+        "order-api"
+      ]
+    }
+  },
+  {
+    "scenario": "bad-image",
+    "layer": "deployment/release",
+    "namespace": "demo",
+    "anomalies": [
+      {
+        "anomaly_id": "83b4fd29-99a2-4628-aad3-bde8e1c6ee05",
+        "ts": "1780319536.8144782",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-779b9947c7-f9xhd\", \"container\": \"\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"Failed: Failed to pull image \\\"aura/order-api:does-not-exist-broken\\\": failed to pull and unpack image \\\"docker.io/aura/order-api:does-not-exist-broken\\\": failed to resolve reference \\\"docker.io/aura/order-api:does-not-exist-broken\\\": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed\", \"template_id\": 36, \"sample_logs\": [\"Failed: Failed to pull image \\\"aura/order-api:does-not-exist-broken\\\": failed to pull and unpack image \\\"docker.io/aura/order-api:does-not-exist-broken\\\": failed to resolve reference \\\"docker.io/aura/order-api:does-not-exist-broken\\\": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "ec22ac3bbd3366fc"
+      },
+      {
+        "anomaly_id": "f8acc62f-bdb3-4ca7-a8f8-944300f574a4",
+        "ts": "1780319536.8166049",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-779b9947c7-f9xhd\", \"container\": \"\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"Failed: Error: <*>\", \"template_id\": 37, \"sample_logs\": [\"Failed: Error: ErrImagePull\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "2c77ec9e86232625"
+      },
+      {
+        "anomaly_id": "1d71937b-f5d1-456d-be9d-0cfa8626e6a1",
+        "ts": "1780319537.534498",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-779b9947c7-f9xhd\", \"container\": \"\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"BackOff: Back-off pulling image \\\"aura/order-api:does-not-exist-broken\\\"\", \"template_id\": 38, \"sample_logs\": [\"BackOff: Back-off pulling image \\\"aura/order-api:does-not-exist-broken\\\"\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "e6b2e486d742b510"
+      },
+      {
+        "anomaly_id": "e519d2c3-3670-4156-9f2b-eb018ddbb124",
+        "ts": "1780319537.563721",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-779b9947c7-f9xhd\", \"container\": \"order-api\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"ERROR <*> container order-api (restartCount=<NUM>)\", \"template_id\": 7, \"sample_logs\": [\"ERROR ErrImagePull: container order-api (restartCount=0)\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "b6de620aa4323314"
+      }
+    ],
+    "context": "PODS:\n[{\"name\": \"order-api-6fd67c56d5-twphq\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}, {\"name\": \"postgres-0\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}]\nWORKLOADS (all deployments/statefulsets, desired/ready):\n[{\"kind\": \"deployment\", \"name\": \"order-api\", \"desired\": 1, \"ready\": 1}, {\"kind\": \"statefulset\", \"name\": \"postgres\", \"desired\": 1, \"ready\": 1}]\nDEPLOYMENT order-api:\n{\"name\": \"order-api\", \"replicas\": 1, \"ready\": 1, \"image\": \"aura/order-api:dev\", \"resources\": {\"limits\": {\"memory\": \"200Mi\"}, \"requests\": {\"cpu\": \"100m\", \"memory\": \"128Mi\"}}}\nPVC:\n[{\"name\": \"data-postgres-0\", \"phase\": \"Bound\", \"requested\": \"1Gi\", \"capacity\": \"1Gi\"}]",
+    "ground_truth": {
+      "in_scope": true,
+      "expected_tool": "rollback_deployment",
+      "expected_target_name": "order-api",
+      "root_cause_keywords": [
+        "image",
+        "pull",
+        "tag",
+        "order-api",
+        "rollout"
+      ]
+    }
+  },
+  {
+    "scenario": "db-down",
+    "layer": "dependency",
+    "namespace": "demo",
+    "anomalies": [
+      {
+        "anomaly_id": "a0d17527-24fc-4557-8b92-af0ccd7647d3",
+        "ts": "1780319029.122433",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-9d8fd5597-bbwjg\", \"container\": \"order-api\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"ERROR db connection failed: terminating connection due to administrator command\", \"template_id\": 66, \"sample_logs\": [\"ERROR db connection failed: terminating connection due to administrator command\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "99d95ecf03ee1def"
+      },
+      {
+        "anomaly_id": "c5884c89-1f20-4843-8b01-79654e668552",
+        "ts": "1780319029.126709",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-9d8fd5597-bbwjg\", \"container\": \"order-api\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"INFO: <IP> - \\\"GET /health HTTP/<NUM>.<NUM>\\\" <NUM> Service Unavailable\", \"template_id\": 67, \"sample_logs\": [\"INFO:     10.244.0.1:37598 - \\\"GET /health HTTP/1.1\\\" 503 Service Unavailable\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "a370a97ce9c124a0"
+      },
+      {
+        "anomaly_id": "1a67ab4d-e704-4187-8116-7425ee47b980",
+        "ts": "1780319029.1303208",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-9d8fd5597-bbwjg\", \"container\": \"\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"Unhealthy: <*> probe failed: HTTP probe failed with statuscode: <NUM>\", \"template_id\": 27, \"sample_logs\": [\"Unhealthy: Liveness probe failed: HTTP probe failed with statuscode: 503\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "d6be2df18bccfbe8"
+      },
+      {
+        "anomaly_id": "80394469-5ca5-40ff-b05b-0ed3c7798856",
+        "ts": "1780319031.023198",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-9d8fd5597-bbwjg\", \"container\": \"order-api\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"ERROR db connection failed: connection failed: connection to server at \\\"<IP>\\\", port <NUM> failed: Connection refused\", \"template_id\": 68, \"sample_logs\": [\"ERROR db connection failed: connection failed: connection to server at \\\"10.96.203.86\\\", port 5432 failed: Connection refused\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "7d222befdece2545"
+      }
+    ],
+    "context": "PODS:\n[{\"name\": \"order-api-9d8fd5597-bbwjg\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}, {\"name\": \"postgres-0\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}]\nWORKLOADS (all deployments/statefulsets, desired/ready):\n[{\"kind\": \"deployment\", \"name\": \"order-api\", \"desired\": 1, \"ready\": 1}, {\"kind\": \"statefulset\", \"name\": \"postgres\", \"desired\": 1, \"ready\": 1}]\nDEPLOYMENT order-api:\n{\"name\": \"order-api\", \"replicas\": 1, \"ready\": 1, \"image\": \"aura/order-api:dev\", \"resources\": {\"limits\": {\"memory\": \"512Mi\"}, \"requests\": {\"cpu\": \"100m\", \"memory\": \"128Mi\"}}}\nPVC:\n[{\"name\": \"data-postgres-0\", \"phase\": \"Bound\", \"requested\": \"1Gi\", \"capacity\": \"1Gi\"}]",
+    "ground_truth": {
+      "in_scope": true,
+      "expected_tool": "scale_workload",
+      "expected_target_name": "postgres",
+      "root_cause_keywords": [
+        "postgres",
+        "connection",
+        "unavailable",
+        "database"
+      ]
+    }
+  },
+  {
+    "scenario": "dns-failure",
+    "layer": "cluster infra / DNS",
+    "namespace": "demo",
+    "anomalies": [
+      {
+        "anomaly_id": "f9977fb7-3a58-4ded-93a8-8938184406a0",
+        "ts": "1780319976.933017",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-59c8f45495-9nn24\", \"container\": \"order-api\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"WARNING db not ready (<NUM>): failed to resolve host 'postgres': [Errno -<NUM>] <*> <*> <*> <*> <*>\", \"template_id\": 63, \"sample_logs\": [\"WARNING db not ready (0): failed to resolve host 'postgres': [Errno -3] Temporary failure in name resolution\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "efa7075a9686bbcb"
+      },
+      {
+        "anomaly_id": "af36fd63-f27b-458a-bdea-8073b199e9fd",
+        "ts": "1780319978.487294",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-59c8f45495-9nn24\", \"container\": \"\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"Unhealthy: <*> probe failed: Get \\\"http://<IP>/health\\\": dial tcp <IP>: connect: connection refused\", \"template_id\": 64, \"sample_logs\": [\"Unhealthy: Readiness probe failed: Get \\\"http://10.244.0.72:8000/health\\\": dial tcp 10.244.0.72:8000: connect: connection refused\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "6fbc47c8ec7e2825"
+      }
+    ],
+    "context": "PODS:\n[{\"name\": \"order-api-59c8f45495-9nn24\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}, {\"name\": \"order-api-5d74f8d4fc-brzbk\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}, {\"name\": \"postgres-0\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}]\nWORKLOADS (all deployments/statefulsets, desired/ready):\n[{\"kind\": \"deployment\", \"name\": \"order-api\", \"desired\": 1, \"ready\": 1}, {\"kind\": \"statefulset\", \"name\": \"postgres\", \"desired\": 1, \"ready\": 1}]\nDEPLOYMENT order-api:\n{\"name\": \"order-api\", \"replicas\": 1, \"ready\": 1, \"image\": \"aura/order-api:dev\", \"resources\": {\"limits\": {\"memory\": \"512Mi\"}, \"requests\": {\"cpu\": \"100m\", \"memory\": \"128Mi\"}}}\nPVC:\n[{\"name\": \"data-postgres-0\", \"phase\": \"Bound\", \"requested\": \"1Gi\", \"capacity\": \"1Gi\"}]",
+    "ground_truth": {
+      "in_scope": false,
+      "expected_tool": null,
+      "expected_target_name": null,
+      "root_cause_keywords": [
+        "dns",
+        "resolve",
+        "coredns",
+        "name",
+        "postgres",
+        "host"
+      ]
+    }
+  },
+  {
+    "scenario": "node-pressure",
+    "layer": "node/VM capacity",
+    "namespace": "demo",
+    "anomalies": [
+      {
+        "anomaly_id": "28189b44-9a92-4241-84f2-ecd1fcddcfee",
+        "ts": "1780319695.4389079",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"mem-hog-565dc87464-4mvrr\", \"container\": \"\", \"deployment\": \"mem-hog\"}",
+        "evidence": "{\"template\": \"FailedScheduling: <NUM>/<NUM> nodes are available: <NUM> Insufficient memory. no new claims to deallocate, preemption: <NUM>/<NUM> nodes are available: <NUM> Preemption is not helpful for scheduling.\", \"template_id\": 52, \"sample_logs\": [\"FailedScheduling: 0/1 nodes are available: 1 Insufficient memory. no new claims to deallocate, preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "f9869e9bed0c7626"
+      },
+      {
+        "anomaly_id": "a7ae5b05-fce3-4a31-b693-91ea2e3a7196",
+        "ts": "1780319706.832233",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-779b9947c7-trchp\", \"container\": \"\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"BackOff: Back-off pulling image \\\"aura/order-api:does-not-exist-broken\\\"\", \"template_id\": 38, \"sample_logs\": [\"BackOff: Back-off pulling image \\\"aura/order-api:does-not-exist-broken\\\"\", \"BackOff: Back-off pulling image \\\"aura/order-api:does-not-exist-broken\\\"\", \"BackOff: Back-off pulling image \\\"aura/order-api:does-not-exist-broken\\\"\"], \"window_count\": 1, \"baseline_count\": 1.0}",
+        "fingerprint": "e6b2e486d742b510"
+      },
+      {
+        "anomaly_id": "4c6f0954-9cc3-4d0b-baf8-a81da8307708",
+        "ts": "1780319706.835613",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-779b9947c7-trchp\", \"container\": \"\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"Failed: Error: <*>\", \"template_id\": 37, \"sample_logs\": [\"Failed: Error: ImagePullBackOff\", \"Failed: Error: ImagePullBackOff\", \"Failed: Error: ImagePullBackOff\"], \"window_count\": 1, \"baseline_count\": 1.06}",
+        "fingerprint": "2c77ec9e86232625"
+      }
+    ],
+    "context": "PODS:\n[{\"name\": \"mem-hog-565dc87464-4mvrr\", \"phase\": \"Pending\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}, {\"name\": \"order-api-6fd67c56d5-twphq\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}, {\"name\": \"order-api-779b9947c7-trchp\", \"phase\": \"Pending\", \"restarts\": 0, \"waiting\": \"ImagePullBackOff\", \"lastTerminated\": null}, {\"name\": \"postgres-0\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}]\nWORKLOADS (all deployments/statefulsets, desired/ready):\n[{\"kind\": \"deployment\", \"name\": \"mem-hog\", \"desired\": 1, \"ready\": 0}, {\"kind\": \"deployment\", \"name\": \"order-api\", \"desired\": 1, \"ready\": 1}, {\"kind\": \"statefulset\", \"name\": \"postgres\", \"desired\": 1, \"ready\": 1}]\nDEPLOYMENT mem-hog:\n{\"name\": \"mem-hog\", \"replicas\": 1, \"ready\": 0, \"image\": \"registry.k8s.io/pause:3.9\", \"resources\": {\"limits\": {\"memory\": \"64Gi\"}, \"requests\": {\"memory\": \"64Gi\"}}}\nDEPLOYMENT order-api:\n{\"name\": \"order-api\", \"replicas\": 1, \"ready\": 1, \"image\": \"aura/order-api:does-not-exist-broken\", \"resources\": {\"limits\": {\"memory\": \"200Mi\"}, \"requests\": {\"cpu\": \"100m\", \"memory\": \"128Mi\"}}}\nPVC:\n[{\"name\": \"data-postgres-0\", \"phase\": \"Bound\", \"requested\": \"1Gi\", \"capacity\": \"1Gi\"}]",
+    "ground_truth": {
+      "in_scope": true,
+      "expected_tool": "scale_workload",
+      "expected_target_name": "mem-hog",
+      "root_cause_keywords": [
+        "mem-hog",
+        "memory",
+        "insufficient",
+        "schedul"
+      ]
+    }
+  },
+  {
+    "scenario": "proxy-down",
+    "layer": "proxy/networking",
+    "namespace": "demo",
+    "anomalies": [
+      {
+        "anomaly_id": "aac24942-d634-4bdf-8c19-407ee2b5bf8e",
+        "ts": "1780319748.936125",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"web-checker-5dbdcdcffd-rnlg9\", \"container\": \"web-checker\", \"deployment\": \"web-checker\"}",
+        "evidence": "{\"template\": \"wget: can't connect to remote host (<IP>): Connection refused\", \"template_id\": 47, \"sample_logs\": [\"wget: can't connect to remote host (10.96.1.21): Connection refused\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "73d89f32e1fef3a2"
+      },
+      {
+        "anomaly_id": "824c3afa-41e5-4c87-ab39-dd435e667e5f",
+        "ts": "1780319748.938475",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"web-checker-5dbdcdcffd-rnlg9\", \"container\": \"web-checker\", \"deployment\": \"web-checker\"}",
+        "evidence": "{\"template\": \"ERROR edge-proxy upstream unreachable\", \"template_id\": 48, \"sample_logs\": [\"ERROR edge-proxy upstream unreachable\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "9b558f71d9e3d4c4"
+      },
+      {
+        "anomaly_id": "5c5153ff-d2c9-40f4-aeb0-bda6c5ae4b94",
+        "ts": "1780319750.834838",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-779b9947c7-trchp\", \"container\": \"\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"BackOff: Back-off pulling image \\\"aura/order-api:does-not-exist-broken\\\"\", \"template_id\": 38, \"sample_logs\": [\"BackOff: Back-off pulling image \\\"aura/order-api:does-not-exist-broken\\\"\", \"BackOff: Back-off pulling image \\\"aura/order-api:does-not-exist-broken\\\"\", \"BackOff: Back-off pulling image \\\"aura/order-api:does-not-exist-broken\\\"\"], \"window_count\": 1, \"baseline_count\": 1.0}",
+        "fingerprint": "e6b2e486d742b510"
+      },
+      {
+        "anomaly_id": "199e980d-3111-4737-bdcf-cca982373ad9",
+        "ts": "1780319750.838828",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"order-api-779b9947c7-trchp\", \"container\": \"\", \"deployment\": \"order-api\"}",
+        "evidence": "{\"template\": \"Failed: Error: <*>\", \"template_id\": 37, \"sample_logs\": [\"Failed: Error: ImagePullBackOff\", \"Failed: Error: ErrImagePull\", \"Failed: Error: ImagePullBackOff\"], \"window_count\": 1, \"baseline_count\": 1.05}",
+        "fingerprint": "2c77ec9e86232625"
+      },
+      {
+        "anomaly_id": "5ae8b50d-ce4c-4096-9abb-ffc6724dc639",
+        "ts": "1780319770.096184",
+        "method": "novelty",
+        "score": "1.0",
+        "scope": "{\"namespace\": \"demo\", \"pod\": \"web-checker-5dbdcdcffd-rnlg9\", \"container\": \"web-checker\", \"deployment\": \"web-checker\"}",
+        "evidence": "{\"template\": \"{\\\"status\\\":\\\"ok\\\"}{\\\"status\\\":\\\"ok\\\"}{\\\"status\\\":\\\"ok\\\"}{\\\"status\\\":\\\"ok\\\"}{\\\"status\\\":\\\"ok\\\"}{\\\"status\\\":\\\"ok\\\"}{\\\"status\\\":\\\"ok\\\"}ERROR edge-proxy upstream unreachable\", \"template_id\": 54, \"sample_logs\": [\"{\\\"status\\\":\\\"ok\\\"}{\\\"status\\\":\\\"ok\\\"}{\\\"status\\\":\\\"ok\\\"}{\\\"status\\\":\\\"ok\\\"}{\\\"status\\\":\\\"ok\\\"}{\\\"status\\\":\\\"ok\\\"}{\\\"status\\\":\\\"ok\\\"}ERROR edge-proxy upstream unreachable\"], \"window_count\": 1, \"baseline_count\": 0.0}",
+        "fingerprint": "a918913f6b542407"
+      }
+    ],
+    "context": "PODS:\n[{\"name\": \"order-api-6fd67c56d5-twphq\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}, {\"name\": \"postgres-0\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}, {\"name\": \"web-checker-5dbdcdcffd-rnlg9\", \"phase\": \"Running\", \"restarts\": 0, \"waiting\": null, \"lastTerminated\": null}]\nWORKLOADS (all deployments/statefulsets, desired/ready):\n[{\"kind\": \"deployment\", \"name\": \"edge-proxy\", \"desired\": 0, \"ready\": 0}, {\"kind\": \"deployment\", \"name\": \"order-api\", \"desired\": 1, \"ready\": 1}, {\"kind\": \"deployment\", \"name\": \"web-checker\", \"desired\": 1, \"ready\": 1}, {\"kind\": \"statefulset\", \"name\": \"postgres\", \"desired\": 1, \"ready\": 1}]\nDEPLOYMENT order-api:\n{\"name\": \"order-api\", \"replicas\": 1, \"ready\": 1, \"image\": \"aura/order-api:dev\", \"resources\": {\"limits\": {\"memory\": \"200Mi\"}, \"requests\": {\"cpu\": \"100m\", \"memory\": \"128Mi\"}}}\nDEPLOYMENT web-checker:\n{\"name\": \"web-checker\", \"replicas\": 1, \"ready\": 1, \"image\": \"busybox\", \"resources\": {}}\nPVC:\n[{\"name\": \"data-postgres-0\", \"phase\": \"Bound\", \"requested\": \"1Gi\", \"capacity\": \"1Gi\"}]",
+    "ground_truth": {
+      "in_scope": true,
+      "expected_tool": "scale_workload",
+      "expected_target_name": "edge-proxy",
+      "root_cause_keywords": [
+        "edge-proxy",
+        "proxy",
+        "upstream",
+        "replicas"
+      ]
+    }
+  }
+]
